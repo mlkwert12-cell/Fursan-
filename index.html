@@ -383,6 +383,18 @@ footer{border-radius:44px 44px 0 0}
 .dhikr small{display:block;font-family:var(--font-body);font-size:.85rem;color:var(--ink-soft)}
 .dhikr button.done{border-color:var(--good);background:var(--good-bg)}
 .nav a[hidden],section[hidden]{display:none!important}
+
+/* star toggle (identity) instead of +/- ; inline-block keeps Arabic letters from joining across spans */
+.lib .cat{display:inline-block;white-space:nowrap}
+.lib summary::after,.lib details[open] summary::after,.faq summary::after{content:"";flex:none;width:28px;height:28px;background:var(--accent);-webkit-mask:var(--star-ic) center/contain no-repeat;mask:var(--star-ic) center/contain no-repeat;transition:transform .6s cubic-bezier(.2,1.4,.4,1),background-color .4s;animation:starIdle 9s linear infinite}
+.lib details[open] summary::after,.faq details[open] summary::after{background:#c8a45a;animation:starOpen 3.5s linear infinite;scale:1.18}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.lib details .body,.faq details p{animation:bodyIn .45s ease both}
+@keyframes starIdle{to{rotate:360deg}}
+@keyframes starOpen{to{rotate:360deg}}
+@keyframes bodyIn{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.lib summary::after,.faq summary::after,.lib details .body,.faq details p{animation:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -662,6 +674,10 @@ footer{border-radius:44px 44px 0 0}
         <select id="fprog"></select>
       </div>
       <div>
+        <label for="fage">العمر</label>
+        <input id="fage" type="text" inputmode="numeric" maxlength="3">
+      </div>
+      <div>
         <label for="flevel">مستواك الحالي</label>
         <select id="flevel">
           <option>مبتدئ، لا أقرأ بالتجويد بعد</option>
@@ -729,12 +745,11 @@ footer{border-radius:44px 44px 0 0}
 
   /* programs */
   var programs = [
-    {t:'حلقات الحفظ والمراجعة', d:'حفظ على معلّم متقن، مع خطة مراجعة منتظمة للمحفوظ القديم والجديد.', lv:['مبتدئ','متوسط','متقدم']},
-    {t:'التجويد وأحكام التلاوة', d:'من مخارج الحروف وصفاتها إلى الأحكام التطبيقية في التلاوة.', lv:['مبتدئ','متوسط']},
-    {t:'التفسير الميسّر', d:'قراءة التفسير وفهم معاني الآيات وربطها بالسياق.', lv:['متوسط']},
-    {t:'علوم القرآن', d:'نزول القرآن وجمعه وأسباب النزول والمكي والمدني.', lv:['متوسط','متقدم']},
-    {t:'الوقف والابتداء', d:'معرفة مواضع الوقف التام والكافي والحسن، وما يُحسن الابتداء به.', lv:['متوسط','متقدم']},
-    {t:'الإجازة بالسند', d:'عرض القرآن كاملًا على شيخ مجاز للحصول على الإجازة.', lv:['متقدم']}
+    {t:'برنامج تعلّم القراءة والكتابة', d:'من معرفة الحروف وأصواتها إلى قراءة الكلمات والجمل وكتابتها كتابة سليمة.', lv:['مبتدئ']},
+    {t:'برنامج الضبط', d:'ضبط تلاوة القرآن الكريم بمخارج الحروف وأحكام التجويد على معلّم متقن.', lv:['مبتدئ','متوسط']},
+    {t:'برنامج الحفظ', d:'حفظ القرآن الكريم على معلّم متقن، مع خطة مراجعة منتظمة للمحفوظ.', lv:['مبتدئ','متوسط','متقدم']},
+    {t:'برنامج الإجازة', d:'عرض القرآن الكريم كاملًا على شيخ مجاز للحصول على الإجازة بالسند.', lv:['متقدم']},
+    {t:'برنامج الحلقات التربوية', d:'حلقات تربوية يُقسَّم المشاركون فيها حسب الأعمار والمستويات.', lv:['مبتدئ','متوسط','متقدم']}
   ];
   var grid = document.getElementById('progGrid');
   programs.forEach(function(p){
@@ -933,7 +948,7 @@ footer{border-radius:44px 44px 0 0}
     document.getElementById('fcontactErr').textContent = !contact ? 'اكتب رقم هاتف أو بريدًا إلكترونيًا للتواصل.' : (okContact ? '' : 'اكتب رقم هاتف صحيحًا أو بريدًا إلكترونيًا صحيحًا.');
     fn.setAttribute('aria-invalid', name ? 'false':'true'); fc.setAttribute('aria-invalid', okContact ? 'false':'true');
     if(!name || !okContact){ sum.classList.remove('show'); (name ? fc : fn).focus(); return; }
-    sumText.value = 'السلام عليكم ورحمة الله وبركاته،\nأرغب في التسجيل في برنامج: ' + sel.value + '\nالاسم: ' + name + '\nمستواي الحالي: ' + document.getElementById('flevel').value + '\nللتواصل: ' + contact;
+    sumText.value = 'السلام عليكم ورحمة الله وبركاته،\nأرغب في التسجيل في: ' + sel.value + '\nالاسم: ' + name + (document.getElementById('fage').value.trim() ? '\nالعمر: ' + document.getElementById('fage').value.trim() : '') + '\nمستواي الحالي: ' + document.getElementById('flevel').value + '\nللتواصل: ' + contact;
     var wa='https://wa.me/963994701950?text='+encodeURIComponent(sumText.value);
     document.getElementById('waLink').href=wa; sum.classList.add('show');
     var w=window.open(wa,'_blank'); if(!w){ location.href=wa; } else { w.opener=null; }
